@@ -121,6 +121,60 @@ input[type=date]{min-height:44px}
   display:flex;align-items:center;justify-content:center;background:var(--panel2);color:#111;font-size:14px}
 .box[data-on="1"]{background:var(--acc);border-color:var(--acc)}
 
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shot{position:relative;aspect-ratio:4/3;border:1px dashed var(--line);border-radius:6px;background:var(--panel2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;width:100%;padding:0}
+.shot[data-on="1"]{border-style:solid;border-color:var(--good)}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot .ph{font-size:24px;color:var(--mut);line-height:1}
+.shot .cap{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--mut)}
+.shot .tag{position:absolute;left:0;right:0;bottom:0;padding:5px 8px;background:rgba(9,12,15,.78);
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;text-align:left;color:var(--good)}
+.shot .x{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;
+  background:rgba(9,12,15,.82);display:flex;align-items:center;justify-content:center;font-size:15px;z-index:2}
+.linkbtn{display:block;width:100%;margin-top:10px;font-size:13px;color:var(--mut);
+  text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.namerow{display:flex;justify-content:space-between;align-items:baseline}
+.namerow button{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:600;padding:0 0 5px}
+input[readonly]{color:var(--mut);background:#1A2127}
+.thumbs{display:flex;gap:8px;padding:0 0 10px}
+.thumbs figure{flex:1;min-width:0}
+.thumbs img{width:100%;height:96px;object-fit:cover;border-radius:5px;border:1px solid var(--line);display:block}
+.thumbs figcaption{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-top:4px}
+
+.report{position:fixed;inset:0;z-index:30;background:#fff;color:#15191d;overflow-y:auto;display:none}
+.report.on{display:block}
+.repbar{position:sticky;top:0;z-index:2;display:flex;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+  background:var(--bg);border-bottom:1px solid var(--line)}
+.repbar button{flex:1;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--ink);
+  font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.repbar button.primary{background:var(--acc);color:#111;border-color:var(--acc)}
+.rep{padding:22px 18px 40px;max-width:820px;margin:0 auto;font-family:var(--ui)}
+.rep h2{font-size:26px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.rep .meta{font-family:var(--data);font-size:12px;color:#5a646d;margin-bottom:20px;line-height:1.7}
+.card{border:1px solid #c9d0d6;border-radius:6px;margin-bottom:16px;overflow:hidden;page-break-inside:avoid;break-inside:avoid}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  padding:9px 12px;background:#eef2f5;border-bottom:1px solid #c9d0d6}
+.card header b{font-family:var(--data);font-size:15px}
+.card header span{font-family:var(--data);font-size:11px;color:#5a646d}
+.card .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 12px;padding:12px}
+.card .facts div{min-width:0}
+.card .facts dt{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#6b757d;margin-bottom:2px}
+.card .facts dd{font-family:var(--data);font-size:13px;word-break:break-word}
+.card .pics{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px 12px}
+.card .pics figure{border:1px solid #c9d0d6;border-radius:4px;overflow:hidden}
+.card .pics img{width:100%;display:block}
+.card .pics figcaption{font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:5px 8px;background:#eef2f5;color:#5a646d}
+.card .pics .none{display:flex;align-items:center;justify-content:center;min-height:90px;
+  border:1px dashed #c9d0d6;border-radius:4px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#93a0a9}
+.card .memo{padding:0 12px 12px;font-size:13px;color:#3d464e;line-height:1.5}
+.rep .sig{margin-top:26px;padding-top:14px;border-top:1px solid #c9d0d6;font-size:11px;color:#6b757d;letter-spacing:.06em}
+@media print{
+  .app,.repbar{display:none !important}
+  .report{position:static;overflow:visible}
+  .rep{padding:0;max-width:none}
+  body{background:#fff}
+}
 .empty{text-align:center;padding:56px 20px;color:var(--mut)}
 .empty b{display:block;font-size:17px;color:var(--ink);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
 
@@ -191,8 +245,11 @@ input[type=date]{min-height:44px}
           <input class="mono" id="f-ticket" autocapitalize="characters" autocomplete="off">
         </div>
         <div>
-          <label class="lab" for="f-image">Image Number</label>
-          <input class="mono" id="f-image" autocapitalize="characters" autocomplete="off">
+          <div class="namerow">
+            <label class="lab" for="f-image">Image Number</label>
+            <button id="b-editname">Edit</button>
+          </div>
+          <input class="mono" id="f-image" readonly autocapitalize="characters" autocomplete="off">
         </div>
       </div>
 
@@ -204,10 +261,12 @@ input[type=date]{min-height:44px}
 
       <div class="field">
         <span class="lab">Photos</span>
-        <div class="toggles">
-          <button class="tg" id="tg-before" data-on="0"><em>○</em> Before</button>
-          <button class="tg" id="tg-after" data-on="0"><em>○</em> After</button>
+        <div class="shots">
+          <button class="shot" id="shot-before" data-on="0"><span class="ph">+</span><span class="cap">Before</span></button>
+          <button class="shot" id="shot-after" data-on="0"><span class="ph">+</span><span class="cap">After</span></button>
         </div>
+        <button class="linkbtn" id="b-nophoto">Shot on the camera app instead — mark both done</button>
+        <input type="file" accept="image/*" id="f-shot" class="hidden">
       </div>
 
       <div class="field">
@@ -254,6 +313,10 @@ input[type=date]{min-height:44px}
       </div>
       <p class="note">Copy, then tap the first empty cell under Date in your weekly tab and paste — the columns land in Date, Building, EF Room, Can Code, Tray Code, Ticket #, Ribbon #, Image Number.</p>
 
+      <div class="sect">Splice report</div>
+      <button class="btn wide" id="b-report" style="margin-top:0">Build report</button>
+      <p class="note">Before and after shots laid out with the job details, for the date range above. Print it to PDF for a ticket, or save the file to send on.</p>
+
       <div class="sect">Backup</div>
       <div class="actions" style="margin-top:0">
         <button class="btn" id="b-backup">Save backup</button>
@@ -264,6 +327,15 @@ input[type=date]{min-height:44px}
     </section>
 
   </main>
+
+  <div class="report" id="report">
+    <div class="repbar">
+      <button id="b-repclose">Close</button>
+      <button id="b-repfile">Save file</button>
+      <button class="primary" id="b-repprint">Print / PDF</button>
+    </div>
+    <div class="rep" id="repbody"></div>
+  </div>
 
   <div class="who hidden" id="who">
     <div class="whocard">
@@ -320,7 +392,8 @@ function fmtDay(iso){var p=iso.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]);
 
 /* ---------- state ---------- */
 var store={entries:[],ctx:{date:today(),building:"",efRoom:"",tech:""}};
-var draft={ribbon:"",before:false,after:false};
+var draft={id:uid(),ribbon:"",before:false,after:false};
+var shotUrls={}, pendingSlot=null, manualName=false;
 var editingId=null, tab="log", query="", withHeader=false, withTech=false, openId=null, confirmId=null, toastTimer=null;
 
 function load(){
@@ -337,6 +410,69 @@ function save(){
   catch(e){toast("Can't save on this device — export your rows before closing","bad");}
 }
 if(navigator.storage&&navigator.storage.persist){try{navigator.storage.persist();}catch(e){}}
+
+/* ---------- photo store (IndexedDB) ---------- */
+var DB=null, dbDead=false;
+function idb(cb){
+  if(DB)return cb(DB);
+  if(dbDead||!window.indexedDB)return cb(null);
+  try{
+    var rq=indexedDB.open("fiberlog",1);
+    rq.onupgradeneeded=function(){ rq.result.createObjectStore("photos"); };
+    rq.onsuccess=function(){ DB=rq.result; cb(DB); };
+    rq.onerror=function(){ dbDead=true; cb(null); };
+  }catch(e){ dbDead=true; cb(null); }
+}
+function pkey(id,slot){ return id+"|"+slot; }
+function putPhoto(k,blob,cb){ idb(function(db){ if(!db)return cb&&cb(false);
+  try{ var t=db.transaction("photos","readwrite"); t.objectStore("photos").put(blob,k);
+    t.oncomplete=function(){cb&&cb(true);}; t.onerror=function(){cb&&cb(false);};
+  }catch(e){cb&&cb(false);} }); }
+function getPhoto(k,cb){ idb(function(db){ if(!db)return cb(null);
+  try{ var r=db.transaction("photos").objectStore("photos").get(k);
+    r.onsuccess=function(){cb(r.result||null);}; r.onerror=function(){cb(null);};
+  }catch(e){cb(null);} }); }
+function delPhoto(k,cb){ idb(function(db){ if(!db)return cb&&cb();
+  try{ var t=db.transaction("photos","readwrite"); t.objectStore("photos").delete(k);
+    t.oncomplete=function(){cb&&cb();}; t.onerror=function(){cb&&cb();};
+  }catch(e){cb&&cb();} }); }
+function sweepPhotos(){
+  idb(function(db){ if(!db)return;
+    try{
+      var r=db.transaction("photos").objectStore("photos").getAllKeys();
+      r.onsuccess=function(){
+        var live={}; store.entries.forEach(function(e){live[e.id]=1;}); live[draft.id]=1;
+        (r.result||[]).forEach(function(k){ if(!live[String(k).split("|")[0]]) delPhoto(k); });
+      };
+    }catch(e){}
+  });
+}
+function shrink(file,cb){
+  var MAX=1600, Q=0.72;
+  function fromBitmap(){
+    createImageBitmap(file,{imageOrientation:"from-image"}).then(function(bm){
+      draw(bm,bm.width,bm.height,function(){ bm.close&&bm.close(); });
+    },fromImg);
+  }
+  function fromImg(){
+    var img=new Image(), url=URL.createObjectURL(file);
+    img.onload=function(){ draw(img,img.naturalWidth,img.naturalHeight,function(){URL.revokeObjectURL(url);}); };
+    img.onerror=function(){ URL.revokeObjectURL(url); cb(file); };
+    img.src=url;
+  }
+  function draw(src,w,h,done){
+    try{
+      var s=Math.min(1,MAX/Math.max(w,h));
+      var c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(w*s)); c.height=Math.max(1,Math.round(h*s));
+      c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+      done();
+      if(c.toBlob) c.toBlob(function(b){ cb(b||file); },"image/jpeg",Q);
+      else cb(file);
+    }catch(e){ done(); cb(file); }
+  }
+  if(window.createImageBitmap) fromBitmap(); else fromImg();
+}
 
 function toast(msg,kind){
   var old=document.querySelector(".toast"); if(old)old.remove();
@@ -360,7 +496,7 @@ RIBBON.forEach(function(r){
   b.setAttribute("aria-label","Ribbon "+r.n+", "+r.name);
   b.addEventListener("click",function(){
     draft.ribbon = String(draft.ribbon)===String(r.n) ? "" : String(r.n);
-    paintChips();
+    paintChips(); refreshName();
   });
   $("chips").appendChild(b);
 });
@@ -372,16 +508,74 @@ function paintChips(){
   var r=ribbonOf(draft.ribbon);
   $("chipname").textContent = r ? (r.n+" · "+r.name) : "Tap a ribbon position";
 }
+function slotLabel(k){ return k.charAt(0).toUpperCase()+k.slice(1); }
+function paintSlot(k,blob){
+  var el=$("shot-"+k);
+  if(shotUrls[k]){ URL.revokeObjectURL(shotUrls[k]); shotUrls[k]=null; }
+  if(blob){
+    var u=URL.createObjectURL(blob); shotUrls[k]=u;
+    el.setAttribute("data-on","1");
+    el.innerHTML='<img alt="'+slotLabel(k)+' photo" src="'+u+'"><span class="x" data-clear="'+k+'">✕</span>'+
+                 '<span class="tag">'+slotLabel(k)+' ✓</span>';
+  }else{
+    el.setAttribute("data-on",draft[k]?"1":"0");
+    el.innerHTML='<span class="ph">'+(draft[k]?"✓":"+")+'</span><span class="cap">'+slotLabel(k)+'</span>';
+  }
+}
 function paintPhotos(){
   ["before","after"].forEach(function(k){
-    var el=$("tg-"+k);
-    el.setAttribute("data-on",draft[k]?"1":"0");
-    el.innerHTML="<em>"+(draft[k]?"✓":"○")+"</em> "+k.charAt(0).toUpperCase()+k.slice(1);
+    getPhoto(pkey(draft.id,k),function(b){ paintSlot(k,b); });
   });
 }
 ["before","after"].forEach(function(k){
-  $("tg-"+k).addEventListener("click",function(){draft[k]=!draft[k];paintPhotos();});
+  $("shot-"+k).addEventListener("click",function(ev){
+    var x=ev.target.closest?ev.target.closest("[data-clear]"):null;
+    if(x){
+      ev.stopPropagation();
+      delPhoto(pkey(draft.id,k),function(){ draft[k]=false; paintSlot(k,null); });
+      return;
+    }
+    pendingSlot=k; $("f-shot").value=""; $("f-shot").click();
+  });
 });
+$("f-shot").addEventListener("change",function(){
+  var file=this.files&&this.files[0], k=pendingSlot; pendingSlot=null;
+  if(!file||!k)return;
+  toast("Processing "+k+" photo…","good");
+  shrink(file,function(blob){
+    putPhoto(pkey(draft.id,k),blob,function(ok){
+      if(!ok){ toast("Couldn't store that photo on this device","bad"); return; }
+      draft[k]=true; paintSlot(k,blob);
+      toast(slotLabel(k)+" photo attached · "+Math.round(blob.size/1024)+" KB","good");
+    });
+  });
+  this.value="";
+});
+$("b-nophoto").addEventListener("click",function(){
+  draft.before=true; draft.after=true; paintPhotos();
+  toast("Both marked done — no photos attached","warn");
+});
+
+/* ---------- image number ---------- */
+function slug(s){ return String(s||"").toUpperCase().replace(/[^A-Z0-9]+/g,""); }
+function autoName(){
+  var n=Number(draft.ribbon);
+  var site=[slug(store.ctx.building),slug(store.ctx.efRoom),slug($("f-ticket").value)].filter(Boolean);
+  var rib=(n>=1&&n<=12)?("R"+(n<10?"0"+n:n)):"";
+  if(!site.length){ var c=store.entries.length+1; site=["SPLICE"+(c<10?"00":c<100?"0":"")+c]; }
+  return site.concat(rib?[rib]:[]).join("-");
+}
+function refreshName(){
+  if(manualName)return;
+  $("f-image").value=autoName();
+}
+$("b-editname").addEventListener("click",function(){
+  manualName=!manualName;
+  $("f-image").readOnly=!manualName;
+  this.textContent=manualName?"Auto":"Edit";
+  if(manualName){ $("f-image").focus(); } else refreshName();
+});
+$("f-ticket").addEventListener("input",refreshName);
 
 function techs(){
   var m={}; store.entries.forEach(function(e){ if(e.tech)m[e.tech]=(m[e.tech]||0)+1; });
@@ -421,7 +615,7 @@ function paintLists(){
 /* ---------- context fields ---------- */
 $("f-date").value=store.ctx.date;
 function bindCtx(id,key){
-  $(id).addEventListener("input",function(){store.ctx[key]=$(id).value;save();});
+  $(id).addEventListener("input",function(){store.ctx[key]=$(id).value;save();refreshName();});
 }
 bindCtx("f-date","date"); bindCtx("f-building","building"); bindCtx("f-room","efRoom");
 
@@ -436,16 +630,21 @@ function readForm(){
   };
 }
 function writeForm(o){
+  draft.id=o.id||draft.id;
   $("f-can").value=o.canCode||""; $("f-tray").value=o.trayCode||"";
   $("f-ticket").value=o.ticket||""; $("f-image").value=o.imageNumber||"";
   $("f-notes").value=o.notes||"";
   draft.ribbon=o.ribbon||""; draft.before=!!o.before; draft.after=!!o.after;
+  manualName=false; $("f-image").readOnly=true; $("b-editname").textContent="Edit";
+  if(o.imageNumber) $("f-image").value=o.imageNumber; else refreshName();
   paintChips(); paintPhotos();
 }
 function clearForm(keep){
   keep=keep||{};
-  writeForm({canCode:keep.canCode,trayCode:keep.trayCode,ticket:keep.ticket,
-             imageNumber:keep.imageNumber,ribbon:keep.ribbon,notes:"",before:false,after:false});
+  draft.id=uid();
+  writeForm({id:draft.id,canCode:keep.canCode,trayCode:keep.trayCode,ticket:keep.ticket,
+             ribbon:keep.ribbon,notes:"",before:false,after:false});
+  refreshName();
 }
 function setEditing(id){
   editingId=id;
@@ -459,7 +658,7 @@ function commit(advance){
   if(!store.ctx.building && !store.ctx.efRoom && !f.ticket){
     toast("Add a building, room, or ticket first","bad"); return;
   }
-  var row={id:editingId||uid(),date:store.ctx.date,building:store.ctx.building,efRoom:store.ctx.efRoom,
+  var row={id:editingId||draft.id,date:store.ctx.date,building:store.ctx.building,efRoom:store.ctx.efRoom,
     canCode:f.canCode,trayCode:f.trayCode,ticket:f.ticket,ribbon:String(draft.ribbon),
     imageNumber:f.imageNumber,tech:store.ctx.tech||"",before:draft.before,after:draft.after,
     notes:f.notes,savedAt:Date.now()};
@@ -529,7 +728,7 @@ function renderHistory(){
         html+="<dt>Technician</dt><dd>"+esc(e.tech||"—")+"</dd>";
         html+="<dt>Photos</dt><dd>"+(e.before?"before ✓":"before ✗")+"  "+(e.after?"after ✓":"after ✗")+"</dd>";
         if(e.notes) html+='<dt>Notes</dt><dd class="plain">'+esc(e.notes)+"</dd>";
-        html+='</dl><div class="mini">'+
+        html+='</dl><div class="thumbs" id="th-'+e.id+'"></div><div class="mini">'+
           '<button data-edit="'+e.id+'">Edit</button>'+
           '<button data-copy="'+e.id+'">Copy</button>'+
           '<button class="del" data-armed="'+(confirmId===e.id?"1":"0")+'" data-del="'+e.id+'">'+
@@ -538,6 +737,18 @@ function renderHistory(){
     });
   });
   host.innerHTML=html;
+  if(openId){
+    var box=$("th-"+openId);
+    if(box) ["before","after"].forEach(function(k){
+      getPhoto(pkey(openId,k),function(b){
+        if(!b||!$("th-"+openId))return;
+        var f=document.createElement("figure");
+        var u=URL.createObjectURL(b);
+        f.innerHTML='<img src="'+u+'" alt="'+k+'"><figcaption>'+k+'</figcaption>';
+        $("th-"+openId).appendChild(f);
+      });
+    });
+  }
 }
 $("f-search").addEventListener("input",function(){query=this.value;openId=null;confirmId=null;renderHistory();});
 $("history").addEventListener("click",function(ev){
@@ -549,6 +760,7 @@ $("history").addEventListener("click",function(ev){
   if((id=t.getAttribute("data-del"))){
     if(confirmId===id){
       store.entries=store.entries.filter(function(e){return e.id!==id;});
+      delPhoto(pkey(id,"before")); delPhoto(pkey(id,"after"));
       confirmId=null; openId=null; save(); paintCounts(); renderHistory();
       toast("Entry deleted","warn");
     }else{ confirmId=id; renderHistory(); }
@@ -566,9 +778,10 @@ function copyEntry(id){
   var n=Number(e.ribbon);
   store.ctx={date:today(),building:e.building,efRoom:e.efRoom};
   $("f-date").value=store.ctx.date; $("f-building").value=e.building; $("f-room").value=e.efRoom;
-  writeForm({canCode:e.canCode,trayCode:e.trayCode,ticket:e.ticket,
-    ribbon:(n>=1&&n<12)?String(n+1):e.ribbon, imageNumber:bump(e.imageNumber),
-    before:false,after:false,notes:""});
+  draft.id=uid();
+  writeForm({id:draft.id,canCode:e.canCode,trayCode:e.trayCode,ticket:e.ticket,
+    ribbon:(n>=1&&n<12)?String(n+1):e.ribbon, before:false,after:false,notes:""});
+  refreshName();
   setEditing(null); openId=null; save(); setTab("log");
   toast("Copied into a new entry","good");
 }
@@ -672,6 +885,96 @@ $("f-file").addEventListener("change",function(){
   this.value="";
 });
 
+/* ---------- report ---------- */
+function blobUrl(b){ return URL.createObjectURL(b); }
+function toDataUrl(b,cb){ var fr=new FileReader(); fr.onload=function(){cb(fr.result);}; fr.onerror=function(){cb(null);}; fr.readAsDataURL(b); }
+
+function buildReport(asData,cb){
+  var rows=exportRows();
+  if(!rows.length){ cb(null); return; }
+  var pics=[], pending=rows.length*2;
+  rows.forEach(function(e,i){
+    ["before","after"].forEach(function(k){
+      getPhoto(pkey(e.id,k),function(b){
+        if(!b){ pics[i]=pics[i]||{}; pics[i][k]=null; done(); return; }
+        pics[i]=pics[i]||{};
+        if(asData) toDataUrl(b,function(u){ pics[i][k]=u; done(); });
+        else { pics[i][k]=blobUrl(b); done(); }
+      });
+    });
+  });
+  function done(){ if(--pending===0) assemble(); }
+  function assemble(){
+    var from=$("f-from").value, to=$("f-to").value;
+    var span = from||to ? ((from?fmtDay(from):"start")+" – "+(to?fmtDay(to):"today")) : "All entries";
+    var who={}; rows.forEach(function(e){ if(e.tech)who[e.tech]=1; });
+    var html='<h2>Splice report</h2><div class="meta">'+
+      esc(span)+"<br>"+rows.length+" splice"+(rows.length===1?"":"s")+
+      (Object.keys(who).length?" · "+esc(Object.keys(who).join(", ")):"")+
+      "<br>Generated "+new Date().toLocaleString()+"</div>";
+    rows.forEach(function(e,i){
+      var r=ribbonOf(e.ribbon), p=pics[i]||{};
+      html+='<article class="card"><header><b>'+esc(e.ticket||"No ticket")+"</b><span>"+
+        esc(fmtDay(e.date))+(r?" · Ribbon "+r.n+" "+r.name.toUpperCase():"")+
+        (e.tech?" · "+esc(e.tech):"")+"</span></header><div class=\"facts\">"+
+        ["building","efRoom","canCode","trayCode"].map(function(k,j){
+          var L=["Building","EF Room","Can Code","Tray Code"][j];
+          return "<div><dt>"+L+"</dt><dd>"+esc(e[k]||"—")+"</dd></div>";
+        }).join("")+
+        '<div style="grid-column:1/-1"><dt>Image Number</dt><dd>'+esc(e.imageNumber||"—")+"</dd></div></div>";
+      html+='<div class="pics">'+["before","after"].map(function(k){
+        return p[k] ? '<figure><img src="'+p[k]+'" alt="'+k+'"><figcaption>'+k+"</figcaption></figure>"
+                    : '<div class="none">No '+k+" photo</div>";
+      }).join("")+"</div>";
+      if(e.notes) html+='<p class="memo">'+esc(e.notes)+"</p>";
+      html+="</article>";
+    });
+    html+='<p class="sig">FiberLog · '+esc(store.ctx.tech||"unnamed technician")+"</p>";
+    cb(html);
+  }
+}
+$("b-report").addEventListener("click",function(){
+  if(!exportRows().length){ toast("No entries in this date range","bad"); return; }
+  toast("Building report…","good");
+  buildReport(false,function(html){
+    if(!html){ toast("Nothing to report","bad"); return; }
+    $("repbody").innerHTML=html;
+    $("report").classList.add("on");
+  });
+});
+$("b-repclose").addEventListener("click",function(){
+  $("report").classList.remove("on"); $("repbody").innerHTML="";
+});
+$("b-repprint").addEventListener("click",function(){ try{ window.print(); }catch(e){ toast("Print unavailable — save the file instead","warn"); } });
+$("b-repfile").addEventListener("click",function(){
+  toast("Packing photos into the file…","good");
+  buildReport(true,function(html){
+    if(!html){ toast("Nothing to report","bad"); return; }
+    var css='body{margin:0;background:#fff;color:#15191d;font-family:-apple-system,system-ui,sans-serif}'+
+      '.rep{padding:24px 18px 40px;max-width:820px;margin:0 auto}'+
+      'h2{font-size:26px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 4px}'+
+      '.meta{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#5a646d;margin-bottom:20px;line-height:1.7}'+
+      '.card{border:1px solid #c9d0d6;border-radius:6px;margin-bottom:16px;overflow:hidden;page-break-inside:avoid}'+
+      '.card header{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;background:#eef2f5;border-bottom:1px solid #c9d0d6}'+
+      '.card header b{font-family:ui-monospace,Menlo,monospace;font-size:15px}'+
+      '.card header span{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5a646d}'+
+      '.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 12px;padding:12px}'+
+      '.facts dt{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#6b757d;margin:0 0 2px}'+
+      '.facts dd{font-family:ui-monospace,Menlo,monospace;font-size:13px;margin:0;word-break:break-word}'+
+      '.pics{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px 12px}'+
+      '.pics figure{margin:0;border:1px solid #c9d0d6;border-radius:4px;overflow:hidden}'+
+      '.pics img{width:100%;display:block}'+
+      '.pics figcaption{font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:5px 8px;background:#eef2f5;color:#5a646d}'+
+      '.pics .none{display:flex;align-items:center;justify-content:center;min-height:90px;border:1px dashed #c9d0d6;border-radius:4px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#93a0a9}'+
+      '.memo{padding:0 12px 12px;font-size:13px;color:#3d464e;line-height:1.5;margin:0}'+
+      '.sig{margin-top:26px;padding-top:14px;border-top:1px solid #c9d0d6;font-size:11px;color:#6b757d}';
+    var doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+      '<title>Splice report '+today()+'</title><style>'+css+'</style></head><body><div class="rep">'+html+'</div></body></html>';
+    download("splice-report-"+today()+".html",doc,"text/html");
+    toast("Report file saved","good");
+  });
+});
+
 /* ---------- tabs ---------- */
 function setTab(name){
   tab=name;
@@ -694,6 +997,7 @@ $("f-date").value=store.ctx.date;
 $("f-building").value=store.ctx.building||"";
 $("f-room").value=store.ctx.efRoom||"";
 paintChips(); paintPhotos(); paintCounts(); paintLists(); paintTech(); setEditing(null); renderExport();
+refreshName(); sweepPhotos();
 if(!store.ctx.tech) showWho();
 })();
 </script>
