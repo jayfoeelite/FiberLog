@@ -6,7 +6,7 @@ A single-file web app for logging fiber splice work from a phone. Built to mirro
 
 ## ⚠️ Not approved for LCO project documentation
 
-Splicing data for the LCO project must stay internal and be shared only through verified sources. **Do not use this app for LCO documentation.** Continue formatting splice data in the Excel sheet JP shared with the Corning team leads.
+Splicing data for the LCO project must stay internal and be shared only through verified sources. **Do not use this app for LCO documentation.**
 
 This repository is a personal tool and a technical reference. Nothing here is an approved system of record. If it were ever to be considered for project use, that decision belongs to project leadership, not to the person running the app.
 
