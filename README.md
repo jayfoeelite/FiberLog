@@ -1,113 +1,105 @@
 # FiberLog
 
-A single-file web app for logging fiber splice work from a phone. Built to mirror an existing splice log spreadsheet, so entries can be pasted straight into it.
+Offline-first splice logging for data center fiber work. One HTML file, no backend, no accounts, no install.
+
+Technicians log splices from a phone in a hall with no signal, then export the day's work as spreadsheet rows or a photo-documented report.
 
 ---
 
-## ⚠️ Not approved for LCO project documentation
+## The problem
 
-Splicing data for the LCO project must stay internal and be shared only through verified sources. **Do not use this app for LCO documentation.**
+Splice documentation is usually captured twice: scrawled on paper or in a notes app at the rack, then retyped into a spreadsheet hours later from memory. The retyping is where errors enter — transposed rack numbers, missing ribbon positions, photos that nobody can match to a row.
 
-This repository is a personal tool and a technical reference. Nothing here is an approved system of record. If it were ever to be considered for project use, that decision belongs to project leadership, not to the person running the app.
+FiberLog captures it once, at the rack, in the same structure the spreadsheet expects.
+
+## What gets logged
+
+| Field | Notes |
+|---|---|
+| Date | Defaults to today |
+| Building | Remembered between entries; autocompletes from past use |
+| Data Hall | Remembered between entries |
+| Aisle / Rack / RU | The physical location of the fiber |
+| Cable Serial | |
+| Can Code / Tray Code | |
+| Ticket # | |
+| Ribbon # | Entered by tapping the TIA-598 color, not typing a number |
+| Image Number | Generated automatically; see below |
+| Technician | Set once per device, stamped on every entry |
+| Before / after photos | Attached to the entry |
+| Notes | Optional |
+
+## What makes it fast at the rack
+
+**Ribbon # is the color code.** Twelve color chips in TIA-598 order — Blue, Orange, Green, Brown, Slate, White, Red, Black, Yellow, Violet, Rose, Aqua. Tap the color you're holding. Every history row then carries that color as a spine, so a tray's worth of work is scannable at a glance.
+
+**Save & next.** Keeps the aisle, rack, RU, can, tray and ticket; steps the ribbon to the next color; regenerates the image number. A full twelve-ribbon tray is twelve taps, not twelve re-entries.
+
+**Building, hall and technician persist.** They're set once at the start of a shift and stay in the header, out of the way.
+
+**Image numbers write themselves.** Built from the location and ribbon position:
+
+```
+DC2-HALL3-A12-RKR07-U24-RIB01
+```
+
+The same string goes in the spreadsheet column and on the exported photo, so a row and its evidence are always findable from each other. It can be overridden per entry when needed.
+
+## Getting the data out
+
+- **Copy for Excel** — tab-separated rows to the clipboard, twelve columns in fixed order, ready to paste into any log sheet
+- **Download CSV**
+- **Build report** — a page per splice with the job details and before/after shots side by side. Print to PDF for a ticket, or save it as a self-contained HTML file that opens anywhere
+- **Save backup** — a JSON file of all entries
+- **Merge a file** — pulls a teammate's backup into this device's log; duplicates are skipped by entry ID, so the same file can be merged twice safely
+
+Working as a crew needs no shared infrastructure. Each tech runs the same URL, sets their own name, and sends a backup at end of shift. Once more than one name is present, history labels each row by technician and the export can add a Technician column — off by default, so the standard paste still matches a twelve-column sheet.
 
 ---
 
-## What it does
+## How the data is stored
 
-Logs one splice per entry, in the same eight columns as the source spreadsheet:
+**Everything stays on the device that entered it.** No account, no login, no server-side database, no cloud sync, no analytics, no telemetry. There is no backend — the app is a single HTML file with no endpoint to call.
 
-`Date · Building · EF Room · Can Code · Tray Code · Ticket # · Ribbon # · Image Number`
-
-Plus, on top of the sheet's columns:
-
-- **Technician name** stamped on every entry, set once on first launch
-- **Ribbon # as the TIA-598 color code** — tap Blue/Orange/Green rather than typing a number
-- **Auto-generated Image Number**, built from building, room, ticket and ribbon (`BLDG400-EF2A-INC0045912-R01`)
-- **Before/after photos**, attached to the entry
-- **Save & next**, which keeps the can, tray and ticket, steps to the next ribbon color and increments the image number
-
----
-
-## How data is stored
-
-**Everything lives on the phone that entered it.** There is no account, no login, no server-side database, no cloud sync, no analytics, and no telemetry. The app has no backend at all — it is one HTML file with no API to call.
-
-Two on-device stores are used, both belonging to the browser and scoped to this one site:
-
-| Store | What's in it | Roughly |
+| Store | Contents | Size |
 |---|---|---|
-| `localStorage` key `fiberlog.v1` | Text fields for every entry, technician name, last-used building and room | A few KB |
-| `IndexedDB` database `fiberlog`, store `photos` | Before/after JPEGs, keyed `<entryId>\|before` and `<entryId>\|after` | ~300 KB per photo |
+| `localStorage` → `fiberlog.v1` | All text fields, technician name, last-used building and hall | A few KB |
+| `IndexedDB` → `fiberlog` / `photos` | Before/after JPEGs, keyed `<entryId>\|before` and `<entryId>\|after` | ~300 KB per photo |
 
-Photos are downscaled to a 1600px long edge and re-encoded as JPEG on capture, before being written. They are **not** saved to the camera roll and do not appear in the Photos app.
+Photos are downscaled to a 1600px long edge and re-encoded as JPEG before being written. They are not saved to the camera roll and do not appear in the Photos app.
 
-The nearest fair analogy is a spreadsheet file sitting in the Files app or a photo sitting in the camera roll: it's a document on that device, under that device's lock screen and encryption, and it goes nowhere until a person deliberately sends it somewhere. The difference worth knowing is that browser storage is less durable than a real file — see [Data loss](#data-loss) below.
+Nothing leaves the device unless a person exports it. Every export path — clipboard, CSV, report, backup — is a deliberate action that lands in that person's own hands. **The export is the disclosure point**, and it should be governed the same way any other field documentation is.
 
----
+### Network behavior
 
-## What leaves the device
+The app makes no outbound requests of its own. Fonts are system faces, the icon is embedded, and there are no CDN or analytics dependencies. The only request is the initial page load from wherever it's hosted; after that it runs entirely offline — logging, photos, exports and reports all work with no signal.
 
-Only what the user explicitly exports. Every path below is a deliberate action, and every one of them lands in the user's own hands — clipboard, Files, or a share sheet:
+### Operational limits
 
-- **Copy for Excel** — tab-separated rows to the clipboard
-- **Download CSV** — a `.csv` file
-- **Save backup** — a `.json` file containing all entries (text only; no photos)
-- **Merge a file** — reads a teammate's backup `.json` from the Files app and adds it to the local log
-- **Build report → Save file** — a self-contained `.html` file with photos embedded as base64
-- **Build report → Print / PDF** — the iOS print sheet
+Worth stating plainly for anyone evaluating this:
 
-Once a person emails, AirDrops, or uploads one of those files, it is out of the app's hands entirely. **The export is the disclosure point.** Anything sensitive should be treated at the moment it leaves, not assumed safe because the app is local.
+- Browser storage is working storage, not an archive. Clearing site data, deleting the home-screen icon, or long disuse can reclaim it.
+- No server-side copy exists, so a lost phone is a lost log unless it was exported.
+- Storage is unencrypted beyond the device's own full-disk encryption; anyone with the unlocked phone can read the log.
+- There is no audit trail, no sign-off, and no chain of custody. Entries can be edited or deleted freely by whoever holds the device.
 
-## Outbound network requests
-
-For accuracy, the app is not a hermetically sealed box. Two requests exist:
-
-1. **Loading the page itself.** The HTML is served by Vercel from this repo. That request tells the host that a browser fetched the page — a normal web server log. No splice data is transmitted, because there is no endpoint to transmit it to.
-2. **Google Fonts.** The stylesheet imports two typefaces from `fonts.googleapis.com` on load. This carries typography only, never app data. It can be removed and the fonts swapped for system faces if a fully self-contained build is wanted.
-
-After the first load the app runs offline. Logging, photos, exports, and reports all work with no signal.
+Those last two are the honest ceiling on this as a system of record. For a crew that needs verified, tamper-evident documentation, this is a capture tool that feeds an approved system — not a replacement for one. The architecture to close that gap (authenticated sync, immutable entries, central storage) is a known path, not a rewrite.
 
 ---
 
-## Data loss
+## Try it
 
-This matters more than the privacy question in day-to-day use. Browser storage is not an archive:
+1. Open the URL on a phone → Share → **Add to Home Screen**. It runs full screen with no browser bars, and works offline from then on.
+2. Enter any name at the prompt.
+3. Export tab → **Load sample data** to see the log, report and export working with three example splices.
+4. **Erase everything** on the same tab clears all entries and photos from the device.
 
-- Clearing Safari website data erases the log
-- Deleting the home-screen icon can take its storage with it
-- iOS may evict storage from sites the user hasn't opened in a long stretch
-- There is no server-side copy, so a lost phone is a lost log
+Adding it to the home screen matters — in a plain browser tab, storage is easier for the OS to reclaim.
 
-**Export anything that matters the day it's recorded.** The report file and the JSON backup are the only durable copies.
+## Deploying
 
-## Access
-
-Storage is unencrypted beyond the device's own full-disk encryption. Anyone holding the unlocked phone can open the app and read the log. There is no per-user password or PIN.
-
----
-
-## Setup
-
-1. Fork or clone this repo; `index.html` is the entire app.
-2. Import to Vercel (or any static host). Framework preset: **Other**. No build command, no output directory.
-3. Open the deployed URL on the phone → Share → **Add to Home Screen**.
-
-Adding it to the home screen matters. In a plain Safari tab the storage is easier for iOS to reclaim.
-
-Updating is one file commit; users pick up the change the next time they open the app with a connection.
-
-## Working as a crew
-
-Each technician installs the same URL and sets their own name on first launch. There is no shared database — merging is manual and file-based:
-
-1. Each tech taps **Save backup** and sends the file over.
-2. On the receiving phone, **Merge a file** adds their entries alongside the existing ones. Duplicates are skipped by entry ID, so the same file can be merged twice without harm.
-3. History labels each row with the technician once more than one name is present, and Export can add a **Technician** column at the end — off by default, so the default paste still matches the eight-column sheet.
-
-Backups carry text only. Photos stay on the phone that took them; use the report file to move those.
-
----
+`index.html` is the entire app. Any static host works; no build step, no dependencies, no configuration. Updates are a single file replacement, and users pick them up the next time they open the app with a connection.
 
 ## Stack
 
-No framework, no dependencies, no build step. One HTML file with inline CSS and vanilla JavaScript. The app icon is an embedded base64 PNG. Total: roughly 80 KB.
+No framework, no libraries, no build pipeline. One HTML file — inline CSS, vanilla JavaScript, embedded base64 icon. Roughly 86 KB total.
