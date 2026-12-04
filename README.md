@@ -23,7 +23,7 @@ No splice gets logged without a case behind it. A case walks the same path the w
 3. **Loop at the U-Can.** Read both sides. If both loop, the path is continuous and there is nothing to splice — the fault is loss, so the app routes you to inspection and cleaning instead.
 4. **Loop at the passive rack** on whichever side failed. This splits that side into passive-to-RU and passive-to-U-Can.
 5. **Shoot the VFL** from the rack unit LC toward the passive MMC, and note where light escapes.
-6. **Call it** — resolved on site, splice required, or hand to networking.
+6. **Call it** — resolved on site, splice required, or hand to networking. Two checks gate that last call: whether the break sits close to the demarcation point, and whether it is at a fanout. Either one points the recommendation at a hand-off; clear of both, it's yours to splice. The recommendation is marked, not forced — override it and the record keeps the reason, so a knowing exception reads as one.
 
 The path renders as a live diagram the whole time:
 
@@ -73,7 +73,7 @@ The same string goes in the spreadsheet column and on the exported photo, so a r
 
 - **Copy for Excel** — tab-separated rows to the clipboard, twelve columns in fixed order, ready to paste into any log sheet
 - **Download CSV**
-- **Export cases instead of splices** — a thirty-column record of every troubleshooting case, including which segment the fault was isolated to and how it was dispositioned
+- **Export cases instead of splices** — a thirty-two-column record of every troubleshooting case, including which segment the fault was isolated to, whether it sat near the demarc or at a fanout, and how it was dispositioned
 - **Build report** — a page per splice with the job details and before/after shots side by side. A splice linked to a case also carries the fault, the isolated segment and where light escaped, so the report shows the reasoning and not just the result. Print to PDF for a ticket, or save it as a self-contained HTML file that opens anywhere
 - **Save backup** — a JSON file of all entries
 - **Merge a file** — pulls a teammate's backup into this device's log; duplicates are skipped by entry ID, so the same file can be merged twice safely
@@ -127,4 +127,4 @@ Adding it to the home screen matters — in a plain browser tab, storage is easi
 
 ## Stack
 
-No framework, no libraries, no build pipeline. One HTML file — inline CSS, vanilla JavaScript, embedded base64 icon. Roughly 124 KB total.
+No framework, no libraries, no build pipeline. One HTML file — inline CSS, vanilla JavaScript, embedded base64 icon. Roughly 127 KB total.

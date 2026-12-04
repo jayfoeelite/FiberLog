@@ -241,6 +241,7 @@ input[readonly]{color:var(--mut);background:#1A2127}
   background:rgba(0,194,203,.14);border-color:var(--good);color:var(--good)}
 .pf button[data-on="1"][data-v="fail"],.pf button[data-on="1"][data-v="no"]{
   background:rgba(224,49,49,.14);border-color:var(--bad);color:#FF6B6B}
+.pf[data-neutral="1"] button[data-on="1"]{background:rgba(255,209,0,.12);border-color:var(--acc);color:var(--acc)}
 .pf button:active{opacity:.7}
 .pflab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
 
@@ -263,6 +264,15 @@ input[readonly]{color:var(--mut);background:#1A2127}
 .disp button[data-on="1"]{border-color:var(--acc);background:rgba(255,209,0,.1)}
 .disp button[data-on="1"] b{color:var(--acc)}
 
+.rec{border:1px solid var(--line);border-left:4px solid var(--good);border-radius:6px;
+  background:var(--panel2);padding:11px 12px;margin:16px 0 14px}
+.rec[data-d="networking"]{border-left-color:#8B5CF6}
+.rec b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--good);margin-bottom:4px}
+.rec[data-d="networking"] b{color:#B79BFA}
+.rec p{font-size:13px;color:var(--mut);line-height:1.45}
+.disp button[data-rec="1"]{border-color:rgba(255,209,0,.4)}
+.disp button[data-rec="1"] b::after{content:" · suggested";font-size:10px;letter-spacing:.1em;color:var(--mut);font-weight:600}
+.disp button[data-rec="1"][data-on="1"] b::after{color:var(--acc)}
 .verdict{border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:6px;
   background:var(--panel2);padding:12px 13px;margin-bottom:14px}
 .verdict>b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--warn);margin-bottom:5px}
@@ -513,6 +523,18 @@ input[readonly]{color:var(--mut);background:#1A2127}
             <span class="cv">›</span>
           </button>
           <div class="stepbody" id="bd-6">
+            <div id="brk-checks">
+              <div class="sect" style="margin-top:14px">Break position</div>
+              <div class="field">
+                <div class="pflab"><span class="lab" style="margin:0">Close to the demarc</span></div>
+                <div class="pf" data-neutral="1" data-pf="nearDemarc"><button data-v="yes">Yes</button><button data-v="no">No</button></div>
+              </div>
+              <div class="field">
+                <div class="pflab"><span class="lab" style="margin:0">At a fanout</span></div>
+                <div class="pf" data-neutral="1" data-pf="atFanout"><button data-v="yes">Yes</button><button data-v="no">No</button></div>
+              </div>
+              <div id="brk-rec"></div>
+            </div>
             <div class="disp" id="t-disp" style="margin-top:14px">
               <button data-v="cleaned"><b>Resolved on site</b><span>Cleaned, reseated or re-dressed — link is back up.</span></button>
               <button data-v="splice"><b>Splice required</b><span>Break located in glass you can reach.</span></button>
@@ -1424,7 +1446,7 @@ $("b-sample").addEventListener("click",function(){
   sc.serial="CS-8841-20C"; sc.ucanLocal="fail"; sc.ucanRemote="pass"; sc.legs="1-2";
   sc.pSide="local"; sc.pToRU="fail"; sc.pToUcan="pass"; sc.vflSide="local"; sc.vflAtMMC="no";
   sc.breakNote="Under the ladder rack, 6 ft off the cabinet";
-  sc.disposition="splice"; sc.status="closed"; sc.tech=store.ctx.tech||"Sample Tech";
+  sc.nearDemarc="no"; sc.atFanout="no"; sc.disposition="splice"; sc.status="closed"; sc.tech=store.ctx.tech||"Sample Tech";
   store.cases.unshift(sc);
   store.entries.forEach(function(e){ if(e.sample&&e.ticket==="WO-104872") e.caseId=sc.id; });
   save(); paintCounts(); paintLists(); renderExport(); renderCases();
@@ -1452,6 +1474,7 @@ var CASE_COLS=[["date","Date"],["ticket","Ticket #"],["fault","Fault Reported"],
   ["ucanLocal","U-Can Loop Local"],["ucanRemote","U-Can Loop Remote"],["legs","Legs Affected"],
   ["pSide","Passive Side"],["pToRU","Passive-RU"],["pToUcan","Passive-UCan"],
   ["vflSide","VFL From"],["vflAtMMC","Light At MMC"],["breakNote","Break Location"],
+  ["nearDemarc","Near Demarc"],["atFanout","At Fanout"],
   ["faultSegment","Fault Isolated To"],["findings","Findings"],
   ["disposition","Disposition"],["tech","Technician"],["notes","Notes"]];
 
@@ -1471,7 +1494,7 @@ function blankCase(){
     remoteBuilding:"",remoteHall:"",remoteAisle:"",remoteRack:"",remoteRU:"",serial:"",
     ucanLocal:"",ucanRemote:"",legs:"",
     pSide:"",pToRU:"",pToUcan:"",
-    vflSide:"",vflAtMMC:"",breakNote:"",
+    vflSide:"",vflAtMMC:"",breakNote:"",nearDemarc:"",atFanout:"",
     findings:[],disposition:"",notes:"",tech:store.ctx.tech||"",status:"open",savedAt:Date.now()};
 }
 var C=null;           /* the open case, or null */
@@ -1578,6 +1601,26 @@ function renderVerdict(){
   host.innerHTML='<div class="verdict"><b>'+v.t+'</b><p>'+v.a+'</p><p>'+v.b+'</p></div>';
 }
 
+function spliceCall(){
+  if(!C) return null;
+  if(C.ucanLocal==="pass"&&C.ucanRemote==="pass") return null;
+  if(C.nearDemarc==="yes") return {d:"networking",t:"Hand it off",
+    p:"Too close to the demarc to splice."};
+  if(C.atFanout==="yes") return {d:"networking",t:"Usually a hand-off",
+    p:"Fanouts don\u2019t normally get spliced. Hand it off unless this one is an exception you can justify."};
+  if(C.nearDemarc==="no"&&C.atFanout==="no") return {d:"splice",t:"Yours to splice",
+    p:"Clear of the demarc and not at a fanout."};
+  return null;
+}
+function renderRec(){
+  var noBreak = C && C.ucanLocal==="pass" && C.ucanRemote==="pass";
+  $("brk-checks").classList.toggle("hidden",!!noBreak);
+  var r=spliceCall(), host=$("brk-rec");
+  host.innerHTML = r ? '<div class="rec" data-d="'+r.d+'"><b>'+r.t+'</b><p>'+r.p+'</p></div>' : "";
+  $("t-disp").querySelectorAll("button").forEach(function(b){
+    b.setAttribute("data-rec", r && b.getAttribute("data-v")===r.d ? "1" : "0");
+  });
+}
 function stepDone(n){
   if(!C)return false;
   if(n===1) return !!(C.localBuilding||C.remoteBuilding||C.ucanId);
@@ -1613,7 +1656,11 @@ function stepSummary(n){
     : "From the rack unit LC toward the passive MMC";
   if(n===6){
     var L={cleaned:"Resolved on site",splice:"Splice required",networking:"Handed to networking",other:"Other"};
-    return C.disposition?L[C.disposition]:"What happens to this ticket";
+    if(!C.disposition) return "What happens to this ticket";
+    var why="";
+    if(C.nearDemarc==="yes") why=" · too close to demarc";
+    else if(C.atFanout==="yes") why=" · fanout";
+    return L[C.disposition]+why;
   }
   return "";
 }
@@ -1644,7 +1691,7 @@ function renderSteps(){
   $("b-tosplice").classList.toggle("hidden",C.disposition!=="splice");
   $("b-close").classList.toggle("hidden",!C.disposition);
 }
-function paintCase(){ renderChain(); renderVerdict(); renderSteps(); }
+function paintCase(){ renderChain(); renderVerdict(); renderSteps(); renderRec(); }
 
 function saveCase(){
   if(!C)return;
@@ -1697,6 +1744,7 @@ document.querySelectorAll("[data-pf]").forEach(function(g){
       /* a fresh read at the U-Can invalidates the narrowing below it */
       if(C.ucanLocal==="pass"&&C.ucanRemote==="pass"){
         C.pSide="";C.pToRU="";C.pToUcan="";C.vflSide="";C.vflAtMMC="";C.breakNote="";
+        C.nearDemarc="";C.atFanout="";
       }
     }
     if((key==="ucanLocal"||key==="ucanRemote")&&C.ucanLocal&&C.ucanRemote){
