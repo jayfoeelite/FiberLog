@@ -2,7 +2,7 @@
 
 Offline-first splice logging for data center fiber work. One HTML file, no backend, no accounts, no install.
 
-Technicians log splices from a phone in a hall with no signal, then export the day's work as spreadsheet rows or a photo-documented report.
+Technicians work a ticket from fault to fix on a phone in a hall with no signal: isolate the break, log the splice against the case that justified it, then export the day's work as spreadsheet rows or a photo-documented report.
 
 ---
 
@@ -10,7 +10,30 @@ Technicians log splices from a phone in a hall with no signal, then export the d
 
 Splice documentation is usually captured twice: scrawled on paper or in a notes app at the rack, then retyped into a spreadsheet hours later from memory. The retyping is where errors enter — transposed rack numbers, missing ribbon positions, photos that nobody can match to a row.
 
-FiberLog captures it once, at the rack, in the same structure the spreadsheet expects.
+Worse, the record usually starts at the splice. The troubleshooting that justified cutting the glass — the loopbacks, the VFL shot, which segment the break was isolated to — lives in someone's head or in a ticket comment, and is gone by the time anyone asks.
+
+FiberLog captures both, once, at the rack, in the structure the spreadsheet expects.
+
+## Troubleshoot first
+
+No splice gets logged without a case behind it. A case walks the same path the work does:
+
+1. **Open a ticket.** Ticket number and the fault as reported.
+2. **Trace the path.** From the fiber trace: the A end (local), the U-Can where the run crosses from A to Z, and the Z end (remote). Either end may sit in another building.
+3. **Loop at the U-Can.** Read both sides. If both loop, the path is continuous and there is nothing to splice — the fault is loss, so the app routes you to inspection and cleaning instead.
+4. **Loop at the passive rack** on whichever side failed. This splits that side into passive-to-RU and passive-to-U-Can.
+5. **Shoot the VFL** from the rack unit LC toward the passive MMC, and note where light escapes.
+6. **Call it** — resolved on site, splice required, or hand to networking.
+
+The path renders as a live diagram the whole time:
+
+```
+Local RU ── Local passive ── U-Can ── Remote passive ── Remote RU
+```
+
+Each of the four segments is untested, looping, suspect, or broken, and recolors as readings come in. When one segment resolves to a break, the app names it, and **Log the splice** opens the splice form prefilled with that side's building, hall, aisle, rack, RU, cable serial and ticket — already linked to the case.
+
+A splice logged without a case still saves, but the form says so plainly. The link is what makes the record answer "why was this cut?".
 
 ## What gets logged
 
@@ -26,6 +49,7 @@ FiberLog captures it once, at the rack, in the same structure the spreadsheet ex
 | Ribbon # | Entered by tapping the TIA-598 color, not typing a number |
 | Image Number | Generated automatically; see below |
 | Technician | Set once per device, stamped on every entry |
+| Case | The troubleshooting the splice came from |
 | Before / after photos | Attached to the entry |
 | Notes | Optional |
 
@@ -49,7 +73,8 @@ The same string goes in the spreadsheet column and on the exported photo, so a r
 
 - **Copy for Excel** — tab-separated rows to the clipboard, twelve columns in fixed order, ready to paste into any log sheet
 - **Download CSV**
-- **Build report** — a page per splice with the job details and before/after shots side by side. Print to PDF for a ticket, or save it as a self-contained HTML file that opens anywhere
+- **Export cases instead of splices** — a thirty-column record of every troubleshooting case, including which segment the fault was isolated to and how it was dispositioned
+- **Build report** — a page per splice with the job details and before/after shots side by side. A splice linked to a case also carries the fault, the isolated segment and where light escaped, so the report shows the reasoning and not just the result. Print to PDF for a ticket, or save it as a self-contained HTML file that opens anywhere
 - **Save backup** — a JSON file of all entries
 - **Merge a file** — pulls a teammate's backup into this device's log; duplicates are skipped by entry ID, so the same file can be merged twice safely
 
@@ -63,7 +88,7 @@ Working as a crew needs no shared infrastructure. Each tech runs the same URL, s
 
 | Store | Contents | Size |
 |---|---|---|
-| `localStorage` → `fiberlog.v1` | All text fields, technician name, last-used building and hall | A few KB |
+| `localStorage` → `fiberlog.v1` | All text fields, troubleshooting cases, technician name, last-used building and hall | A few KB |
 | `IndexedDB` → `fiberlog` / `photos` | Before/after JPEGs, keyed `<entryId>\|before` and `<entryId>\|after` | ~300 KB per photo |
 
 Photos are downscaled to a 1600px long edge and re-encoded as JPEG before being written. They are not saved to the camera roll and do not appear in the Photos app.
@@ -91,7 +116,7 @@ Those last two are the honest ceiling on this as a system of record. For a crew 
 
 1. Open the URL on a phone → Share → **Add to Home Screen**. It runs full screen with no browser bars, and works offline from then on.
 2. Enter any name at the prompt.
-3. Export tab → **Load sample data** to see the log, report and export working with three example splices.
+3. Export tab → **Load sample data** to see the whole thing working: a worked case with the fault isolated to a real segment, three example splices linked to it, and a report built from both.
 4. **Erase everything** on the same tab clears all entries and photos from the device.
 
 Adding it to the home screen matters — in a plain browser tab, storage is easier for the OS to reclaim.
@@ -102,4 +127,4 @@ Adding it to the home screen matters — in a plain browser tab, storage is easi
 
 ## Stack
 
-No framework, no libraries, no build pipeline. One HTML file — inline CSS, vanilla JavaScript, embedded base64 icon. Roughly 86 KB total.
+No framework, no libraries, no build pipeline. One HTML file — inline CSS, vanilla JavaScript, embedded base64 icon. Roughly 124 KB total.
